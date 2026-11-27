@@ -7,8 +7,18 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"> <!-- Font Awesome icons -->
 </head>
 <body>
-  <div id="app"> <!-- Vue controls everything inside this div -->
-    <h1>{{ title }}</h1> <!-- Double braces show a value from Vue's data -->
+  <div id="app" class="container py-4"> <!-- Vue controls this div; Bootstrap container for spacing -->
+    <h1 class="mb-4">{{ title }}</h1> <!-- Page heading from data -->
+    <div class="row"> <!-- Bootstrap row holds the cards -->
+      <div class="col-md-4 mb-4" v-for="lesson in lessons" :key="lesson._id"> <!-- v-for repeats this card once per lesson -->
+        <div class="card h-100 p-3"> <!-- One lesson card -->
+          <h5><i :class="['fa-solid', lesson.icon]"></i> {{ lesson.topic }}</h5> <!-- Font Awesome icon plus subject -->
+          <p class="mb-1">Location: {{ lesson.location }}</p> <!-- Location -->
+          <p class="mb-1">Price: £{{ lesson.price }}</p> <!-- Price -->
+          <p class="mb-1">Spaces: {{ lesson.space }}</p> <!-- Spaces left -->
+        </div>
+      </div>
+    </div>
   </div>
   <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script> <!-- Loads Vue itself -->
   <script src="app.js"></script> <!-- Loads our own code; must come after Vue -->

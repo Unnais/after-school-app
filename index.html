@@ -15,6 +15,8 @@
       </button>
     </div>
 
+    <div v-if="orderMessage && !showCart" class="alert alert-success">{{ orderMessage }}</div> <!-- Confirmation shown on the lessons page after checkout -->
+
     <div v-if="!showCart"> <!-- LESSONS PAGE: shown when showCart is false -->
       <div class="row mb-4"> <!-- Row holding the two sort controls -->
         <div class="col-md-3"> <!-- First control: which attribute -->
@@ -57,6 +59,19 @@
         </li>
       </ul>
       <p class="fw-bold">Total: £{{ cartTotal }}</p> <!-- Total price from the computed property -->
+
+      <h4 class="mt-4">Checkout</h4> <!-- Checkout section, part of the cart page -->
+      <div class="row"> <!-- Row for the two inputs -->
+        <div class="col-md-4 mb-2"> <!-- Name input -->
+          <label class="form-label">Name (letters only)</label> <!-- Label -->
+          <input class="form-control" :class="{ 'is-invalid': name && !nameValid }" v-model="name" placeholder="e.g. Sara Khan"> <!-- Red border if the name is invalid -->
+        </div>
+        <div class="col-md-4 mb-2"> <!-- Phone input -->
+          <label class="form-label">Phone (numbers only)</label> <!-- Label -->
+          <input class="form-control" :class="{ 'is-invalid': phone && !phoneValid }" v-model="phone" placeholder="e.g. 0501234567"> <!-- Red border if the phone is invalid -->
+        </div>
+      </div>
+      <button class="btn btn-primary mt-3" @click="checkout" :disabled="!canCheckout">Checkout</button> <!-- Always visible; enabled only when valid -->
     </div>
   </div>
   <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script> <!-- Loads Vue itself -->

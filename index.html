@@ -30,12 +30,13 @@
     </div>
 
     <div class="row"> <!-- Bootstrap row holds the cards -->
-      <div class="col-md-4 mb-4" v-for="lesson in sortedLessons" :key="lesson._id"> <!-- v-for now loops over the SORTED list -->
+      <div class="col-md-4 mb-4" v-for="lesson in sortedLessons" :key="lesson._id"> <!-- v-for loops over the SORTED list -->
         <div class="card h-100 p-3"> <!-- One lesson card -->
           <h5><i :class="['fa-solid', lesson.icon]"></i> {{ lesson.topic }}</h5> <!-- Font Awesome icon plus subject -->
           <p class="mb-1">Location: {{ lesson.location }}</p> <!-- Location -->
           <p class="mb-1">Price: £{{ lesson.price }}</p> <!-- Price -->
           <p class="mb-1">Spaces: {{ lesson.space }}</p> <!-- Spaces left -->
+          <button class="btn btn-primary mt-2" @click="addToCart(lesson)" :disabled="lesson.space === 0">Add to Cart</button> <!-- @click is v-on:click; disabled when no spaces are left -->
         </div>
       </div>
     </div>

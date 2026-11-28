@@ -7,7 +7,8 @@ createApp({ // Create a Vue app
       lessons: [], // Starts empty; filled in after the fetch finishes
       apiUrl: 'https://m01102301-after-school.onrender.com', // Our Render server address
       sortBy: 'topic', // Which attribute to sort by (topic = subject)
-      sortOrder: 'asc' // Sort direction: 'asc' (ascending) or 'desc' (descending)
+      sortOrder: 'asc', // Sort direction: 'asc' (ascending) or 'desc' (descending)
+      cart: [] // Lessons the user has added to the cart
     };
   },
   computed: { // Values Vue calculates from other data and keeps up to date
@@ -20,6 +21,14 @@ createApp({ // Create a Vue app
         }
         return (a[key] - b[key]) * direction; // Number values (price, space)
       });
+    }
+  },
+  methods: { // Functions the page can call, for example from a button click
+    addToCart(lesson) { // Runs when "Add to Cart" is clicked; lesson is that card's lesson
+      if (lesson.space > 0) { // Only act if there is a space left
+        lesson.space--; // Reduce the remaining spaces by one
+        this.cart.push(lesson); // Put the lesson in the cart (one entry per space)
+      }
     }
   },
   created() { // Vue runs this once, when the app starts

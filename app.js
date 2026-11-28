@@ -5,8 +5,22 @@ createApp({ // Create a Vue app
     return {
       title: 'After School Classes', // The page heading
       lessons: [], // Starts empty; filled in after the fetch finishes
-      apiUrl: 'https://m01102301-after-school.onrender.com' // Our Render server address
+      apiUrl: 'https://m01102301-after-school.onrender.com', // Our Render server address
+      sortBy: 'topic', // Which attribute to sort by (topic = subject)
+      sortOrder: 'asc' // Sort direction: 'asc' (ascending) or 'desc' (descending)
     };
+  },
+  computed: { // Values Vue calculates from other data and keeps up to date
+    sortedLessons() { // The lessons, sorted by the chosen attribute and direction
+      const key = this.sortBy; // The attribute chosen in the dropdown
+      const direction = this.sortOrder === 'asc' ? 1 : -1; // 1 keeps normal order, -1 reverses it
+      return [...this.lessons].sort((a, b) => { // Copy the array first, so the original isn't changed
+        if (typeof a[key] === 'string') { // Text values (subject, location)
+          return a[key].localeCompare(b[key]) * direction; // Compare alphabetically
+        }
+        return (a[key] - b[key]) * direction; // Number values (price, space)
+      });
+    }
   },
   created() { // Vue runs this once, when the app starts
     fetch(this.apiUrl + '/lessons') // Ask the server for all lessons (GET is the default method)

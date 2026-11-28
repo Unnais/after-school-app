@@ -8,7 +8,8 @@ createApp({ // Create a Vue app
       apiUrl: 'https://m01102301-after-school.onrender.com', // Our Render server address
       sortBy: 'topic', // Which attribute to sort by (topic = subject)
       sortOrder: 'asc', // Sort direction: 'asc' (ascending) or 'desc' (descending)
-      cart: [] // Lessons the user has added to the cart
+      cart: [], // Lessons the user has added to the cart
+      showCart: false // false = show the lessons page, true = show the cart page
     };
   },
   computed: { // Values Vue calculates from other data and keeps up to date
@@ -21,6 +22,9 @@ createApp({ // Create a Vue app
         }
         return (a[key] - b[key]) * direction; // Number values (price, space)
       });
+    },
+    cartTotal() { // Total price of everything in the cart
+      return this.cart.reduce((sum, item) => sum + item.price, 0); // Add up each item's price
     }
   },
   methods: { // Functions the page can call, for example from a button click
@@ -29,6 +33,15 @@ createApp({ // Create a Vue app
         lesson.space--; // Reduce the remaining spaces by one
         this.cart.push(lesson); // Put the lesson in the cart (one entry per space)
       }
+    },
+    removeFromCart(index) { // Runs when "Remove" is clicked; index is the item's position in the cart
+      const lesson = this.cart[index]; // Find the lesson being removed
+      lesson.space++; // Give the space back, so the lessons page shows it again
+      this.cart.splice(index, 1); // Delete that one entry from the cart
+      if (this.cart.length === 0) { this.showCart = false; } // If the cart is now empty, go back to the lessons page
+    },
+    toggleCart() { // Runs when the cart button is clicked
+      this.showCart = !this.showCart; // Flip between the lessons page and the cart page
     }
   },
   created() { // Vue runs this once, when the app starts

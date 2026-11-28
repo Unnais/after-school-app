@@ -8,37 +8,55 @@
 </head>
 <body>
   <div id="app" class="container py-4"> <!-- Vue controls this div; Bootstrap container for spacing -->
-    <h1 class="mb-4">{{ title }}</h1> <!-- Page heading from data -->
+    <div class="d-flex justify-content-between align-items-center mb-4"> <!-- Heading on the left, cart button on the right -->
+      <h1>{{ title }}</h1> <!-- Page heading from data -->
+      <button class="btn btn-success" @click="toggleCart" :disabled="cart.length === 0"> <!-- Disabled until something is in the cart -->
+        <i class="fa-solid fa-cart-shopping"></i> Cart ({{ cart.length }}) <!-- Cart icon and item count -->
+      </button>
+    </div>
 
-    <div class="row mb-4"> <!-- Row holding the two sort controls -->
-      <div class="col-md-3"> <!-- First control: which attribute -->
-        <label class="form-label">Sort by</label> <!-- Label for the dropdown -->
-        <select class="form-select" v-model="sortBy"> <!-- v-model links this dropdown to the sortBy data value -->
-          <option value="topic">Subject</option> <!-- Sort by subject -->
-          <option value="location">Location</option> <!-- Sort by location -->
-          <option value="price">Price</option> <!-- Sort by price -->
-          <option value="space">Spaces</option> <!-- Sort by spaces left -->
-        </select>
+    <div v-if="!showCart"> <!-- LESSONS PAGE: shown when showCart is false -->
+      <div class="row mb-4"> <!-- Row holding the two sort controls -->
+        <div class="col-md-3"> <!-- First control: which attribute -->
+          <label class="form-label">Sort by</label> <!-- Label for the dropdown -->
+          <select class="form-select" v-model="sortBy"> <!-- v-model links this dropdown to sortBy -->
+            <option value="topic">Subject</option> <!-- Sort by subject -->
+            <option value="location">Location</option> <!-- Sort by location -->
+            <option value="price">Price</option> <!-- Sort by price -->
+            <option value="space">Spaces</option> <!-- Sort by spaces left -->
+          </select>
+        </div>
+        <div class="col-md-3"> <!-- Second control: direction -->
+          <label class="form-label">Order</label> <!-- Label for the dropdown -->
+          <select class="form-select" v-model="sortOrder"> <!-- v-model links this dropdown to sortOrder -->
+            <option value="asc">Ascending</option> <!-- Lowest or A first -->
+            <option value="desc">Descending</option> <!-- Highest or Z first -->
+          </select>
+        </div>
       </div>
-      <div class="col-md-3"> <!-- Second control: direction -->
-        <label class="form-label">Order</label> <!-- Label for the dropdown -->
-        <select class="form-select" v-model="sortOrder"> <!-- v-model links this dropdown to the sortOrder data value -->
-          <option value="asc">Ascending</option> <!-- Lowest or A first -->
-          <option value="desc">Descending</option> <!-- Highest or Z first -->
-        </select>
+
+      <div class="row"> <!-- Bootstrap row holds the cards -->
+        <div class="col-md-4 mb-4" v-for="lesson in sortedLessons" :key="lesson._id"> <!-- v-for loops over the SORTED list -->
+          <div class="card h-100 p-3"> <!-- One lesson card -->
+            <h5><i :class="['fa-solid', lesson.icon]"></i> {{ lesson.topic }}</h5> <!-- Icon plus subject -->
+            <p class="mb-1">Location: {{ lesson.location }}</p> <!-- Location -->
+            <p class="mb-1">Price: £{{ lesson.price }}</p> <!-- Price -->
+            <p class="mb-1">Spaces: {{ lesson.space }}</p> <!-- Spaces left -->
+            <button class="btn btn-primary mt-2" @click="addToCart(lesson)" :disabled="lesson.space === 0">Add to Cart</button> <!-- Disabled at 0 spaces -->
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="row"> <!-- Bootstrap row holds the cards -->
-      <div class="col-md-4 mb-4" v-for="lesson in sortedLessons" :key="lesson._id"> <!-- v-for loops over the SORTED list -->
-        <div class="card h-100 p-3"> <!-- One lesson card -->
-          <h5><i :class="['fa-solid', lesson.icon]"></i> {{ lesson.topic }}</h5> <!-- Font Awesome icon plus subject -->
-          <p class="mb-1">Location: {{ lesson.location }}</p> <!-- Location -->
-          <p class="mb-1">Price: £{{ lesson.price }}</p> <!-- Price -->
-          <p class="mb-1">Spaces: {{ lesson.space }}</p> <!-- Spaces left -->
-          <button class="btn btn-primary mt-2" @click="addToCart(lesson)" :disabled="lesson.space === 0">Add to Cart</button> <!-- @click is v-on:click; disabled when no spaces are left -->
-        </div>
-      </div>
+    <div v-else> <!-- CART PAGE: shown when showCart is true -->
+      <h2 class="mb-3">Your Cart</h2> <!-- Cart heading -->
+      <ul class="list-group mb-3"> <!-- List of cart items -->
+        <li class="list-group-item d-flex justify-content-between align-items-center" v-for="(item, index) in cart" :key="index"> <!-- One row per cart entry -->
+          <span><i :class="['fa-solid', item.icon]"></i> {{ item.topic }} - {{ item.location }} - £{{ item.price }}</span> <!-- What was added -->
+          <button class="btn btn-danger btn-sm" @click="removeFromCart(index)">Remove</button> <!-- Removes this entry and returns the space -->
+        </li>
+      </ul>
+      <p class="fw-bold">Total: £{{ cartTotal }}</p> <!-- Total price from the computed property -->
     </div>
   </div>
   <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script> <!-- Loads Vue itself -->

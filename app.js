@@ -12,14 +12,17 @@ createApp({ // Create a Vue app
       showCart: false, // false = lessons page, true = cart page
       name: '', // Name typed into the checkout form
       phone: '', // Phone typed into the checkout form
-      orderMessage: '' // Confirmation message shown after checkout
+      orderMessage: '', // Confirmation message shown after checkout
+      searchText: '', // Text typed into the search box
+      matchIds: null // Ids of lessons the back-end search matched (null = no search, show all)
     };
   },
   computed: { // Values Vue calculates from other data and keeps up to date
-    sortedLessons() { // The lessons, sorted by the chosen attribute and direction
+    sortedLessons() { // The lessons to show: filtered by search, then sorted
+      const base = this.matchIds ? this.lessons.filter(l => this.matchIds.includes(l._id)) : this.lessons; // Keep only searched lessons, or all if no search
       const key = this.sortBy; // The attribute chosen in the dropdown
       const direction = this.sortOrder === 'asc' ? 1 : -1; // 1 keeps normal order, -1 reverses it
-      return [...this.lessons].sort((a, b) => { // Copy the array first, so the original isn't changed
+      return [...base].sort((a, b) => { // Copy the array first, so the original isn't changed
         if (typeof a[key] === 'string') { // Text values (subject, location)
           return a[key].localeCompare(b[key]) * direction; // Compare alphabetically
         }
@@ -55,6 +58,17 @@ createApp({ // Create a Vue app
     toggleCart() { // Runs when the cart button is clicked
       this.showCart = !this.showCart; // Flip between the lessons page and the cart page
       this.orderMessage = ''; // Clear any old confirmation message
+    },
+    searchLessons() { // Runs every time the search box text changes
+      const text = this.searchText.trim(); // The text typed right now, without extra spaces
+      if (!text) { this.matchIds = null; return; } // Empty box: clear the search and show all lessons
+      fetch(this.apiUrl + '/search?q=' + encodeURIComponent(text)) // Ask the back-end to search; encodeURIComponent makes the text safe for a URL
+        .then(response => response.json()) // Turn the response into a JavaScript array
+        .then(data => {
+          if (text !== this.searchText.trim()) { return; } // Ignore old responses: the box has changed since this request was sent
+          this.matchIds = data.map(l => l._id); // Remember only the ids of the matching lessons
+        })
+        .catch(err => console.error('Search failed:', err)); // Log any problem
     },
     async checkout() { // Runs when "Checkout" is clicked (async so we can wait for the server)
       const counts = {}; // Will hold how many spaces were bought per lesson id

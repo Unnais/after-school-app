@@ -18,6 +18,10 @@
     <div v-if="orderMessage && !showCart" class="alert alert-success">{{ orderMessage }}</div> <!-- Confirmation shown on the lessons page after checkout -->
 
     <div v-if="!showCart"> <!-- LESSONS PAGE: shown when showCart is false -->
+      <div class="mb-3"> <!-- Search box row -->
+        <input class="form-control" v-model="searchText" @input="searchLessons" placeholder="Search by subject, location, price or spaces"> <!-- @input runs searchLessons each time you type -->
+      </div>
+
       <div class="row mb-4"> <!-- Row holding the two sort controls -->
         <div class="col-md-3"> <!-- First control: which attribute -->
           <label class="form-label">Sort by</label> <!-- Label for the dropdown -->
@@ -38,7 +42,7 @@
       </div>
 
       <div class="row"> <!-- Bootstrap row holds the cards -->
-        <div class="col-md-4 mb-4" v-for="lesson in sortedLessons" :key="lesson._id"> <!-- v-for loops over the SORTED list -->
+        <div class="col-md-4 mb-4" v-for="lesson in sortedLessons" :key="lesson._id"> <!-- v-for loops over the filtered and sorted list -->
           <div class="card h-100 p-3"> <!-- One lesson card -->
             <h5><i :class="['fa-solid', lesson.icon]"></i> {{ lesson.topic }}</h5> <!-- Icon plus subject -->
             <p class="mb-1">Location: {{ lesson.location }}</p> <!-- Location -->

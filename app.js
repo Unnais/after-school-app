@@ -14,12 +14,18 @@ createApp({ // Create a Vue app
       phone: '', // Phone typed into the checkout form
       orderMessage: '', // Confirmation message shown after checkout
       searchText: '', // Text typed into the search box
-      matchIds: null // Ids of lessons the back-end search matched (null = no search, show all)
+      matchIds: null, // Ids of lessons the back-end search matched (null = no search, show all)
+      teachers: [], // NEW: the list of teachers, used to fill the dropdown
+      teacherId: '', // NEW: the teacher chosen in the dropdown ('' = all teachers)
+      teacherLessonIds: null // NEW: ids of the chosen teacher's lessons (null = no teacher filter, show all)
     };
   },
   computed: { // Values Vue calculates from other data and keeps up to date
-    sortedLessons() { // The lessons to show: filtered by search, then sorted
-      const base = this.matchIds ? this.lessons.filter(l => this.matchIds.includes(l._id)) : this.lessons; // Keep only searched lessons, or all if no search
+    sortedLessons() { // The lessons to show: filtered by search and teacher, then sorted
+      const base = this.lessons.filter(l => // Keep a lesson only if it passes both filters below
+        (!this.matchIds || this.matchIds.includes(l._id)) && // Passes the search filter (or there is no search)
+        (!this.teacherLessonIds || this.teacherLessonIds.includes(l._id)) // NEW: passes the teacher filter (or no teacher chosen)
+      ); // End of filter
       const key = this.sortBy; // The attribute chosen in the dropdown
       const direction = this.sortOrder === 'asc' ? 1 : -1; // 1 keeps normal order, -1 reverses it
       return [...base].sort((a, b) => { // Copy the array first, so the original isn't changed
@@ -70,6 +76,17 @@ createApp({ // Create a Vue app
         })
         .catch(err => console.error('Search failed:', err)); // Log any problem
     },
+    filterByTeacher() { // NEW: runs every time a teacher is picked in the dropdown
+      const id = this.teacherId; // NEW: the teacher picked right now
+      if (!id) { this.teacherLessonIds = null; return; } // NEW: "All teachers" chosen, so clear the teacher filter
+      fetch(this.apiUrl + '/teachers/' + id + '/lessons') // NEW: ask the back-end for this teacher's lessons
+        .then(response => response.json()) // NEW: turn the response into a JavaScript array
+        .then(data => {
+          if (id !== this.teacherId) { return; } // NEW: ignore old responses if the dropdown changed since this request was sent
+          this.teacherLessonIds = data.map(l => l._id); // NEW: remember only the ids of this teacher's lessons
+        })
+        .catch(err => console.error('Teacher filter failed:', err)); // NEW: log any problem
+    },
     async checkout() { // Runs when "Checkout" is clicked (async so we can wait for the server)
       const counts = {}; // Will hold how many spaces were bought per lesson id
       this.cart.forEach(item => { counts[item._id] = (counts[item._id] || 0) + 1; }); // Count each lesson in the cart
@@ -109,5 +126,9 @@ createApp({ // Create a Vue app
       .then(response => response.json()) // Turn the raw response into a JavaScript array
       .then(data => { this.lessons = data; }) // Store the array so the page updates
       .catch(err => console.error('Could not load lessons:', err)); // Log any problem
+    fetch(this.apiUrl + '/teachers') // NEW: ask the server for all teachers
+      .then(response => response.json()) // NEW: turn the response into a JavaScript array
+      .then(data => { this.teachers = data; }) // NEW: store the teachers so the dropdown fills up
+      .catch(err => console.error('Could not load teachers:', err)); // NEW: log any problem
   }
 }).mount('#app'); // Attach the app to the div with id="app"

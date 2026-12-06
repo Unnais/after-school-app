@@ -22,7 +22,7 @@
         <input class="form-control" v-model="searchText" @input="searchLessons" placeholder="Search by subject, location, price or spaces"> <!-- @input runs searchLessons each time you type -->
       </div>
 
-      <div class="row mb-4"> <!-- Row holding the two sort controls -->
+      <div class="row mb-4"> <!-- Row holding the sort controls and the teacher filter -->
         <div class="col-md-3"> <!-- First control: which attribute -->
           <label class="form-label">Sort by</label> <!-- Label for the dropdown -->
           <select class="form-select" v-model="sortBy"> <!-- v-model links this dropdown to sortBy -->
@@ -37,6 +37,13 @@
           <select class="form-select" v-model="sortOrder"> <!-- v-model links this dropdown to sortOrder -->
             <option value="asc">Ascending</option> <!-- Lowest or A first -->
             <option value="desc">Descending</option> <!-- Highest or Z first -->
+          </select>
+        </div>
+        <div class="col-md-3"> <!-- NEW: Third control: teacher filter -->
+          <label class="form-label">Teacher</label> <!-- NEW: Label for the dropdown -->
+          <select class="form-select" v-model="teacherId" @change="filterByTeacher"> <!-- NEW: v-model links to teacherId; @change runs filterByTeacher when a teacher is picked -->
+            <option value="">All teachers</option> <!-- NEW: empty value means no filter -->
+            <option v-for="t in teachers" :key="t._id" :value="t._id">{{ t.firstName }} {{ t.lastName }}</option> <!-- NEW: one option per teacher; the value is the teacher's _id -->
           </select>
         </div>
       </div>
